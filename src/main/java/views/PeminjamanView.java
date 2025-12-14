@@ -1,0 +1,616 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package views;
+
+import controllers.PeminjamanController;
+import models.Peminjaman;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.util.ArrayList;
+import java.util.List;
+/**
+ *
+ * @author Syabil Matteo
+ */
+public class PeminjamanView extends javax.swing.JFrame {
+    
+    private PeminjamanController controller;
+    private DefaultTableModel modelPeminjaman;
+    private DefaultTableModel modelDetailPeminjaman;
+    private DefaultTableModel modelBukuDipinjam;
+    private List<Integer> listIdBuku = new ArrayList<>();
+    /**
+     * Creates new form PeminjamanView
+     */
+public PeminjamanView() {
+        initComponents();
+
+        controller = new PeminjamanController();
+        setupTables();
+        setupTanggal();
+        loadAnggota();
+        loadBuku();
+        loadPeminjaman();   // tampilkan data peminjaman di tabel
+
+        setTitle("Peminjaman Buku");
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+}
+
+private void setupTables() {
+        // Tabel peminjaman
+        modelPeminjaman = new DefaultTableModel(
+                new String[]{"ID Peminjaman", "Nama Anggota", "Tgl Pinjam", "Jatuh Tempo", "Status"}, 0
+        ) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        tblPeminjaman.setModel(modelPeminjaman);
+
+        // Tabel detail peminjaman
+        modelDetailPeminjaman = new DefaultTableModel(
+                new String[]{"ID Detail", "ID Buku", "Judul Buku"}, 0
+        ) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        tblDetailPeminjaman.setModel(modelDetailPeminjaman);
+
+        // Tabel buku yang akan dipinjam (keranjang)
+        modelBukuDipinjam = new DefaultTableModel(
+                new String[]{"ID Buku", "Judul Buku"}, 0
+        ) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        tblBukuDipinjam.setModel(modelBukuDipinjam);
+    }
+
+    private void setupTanggal() {
+    java.util.Date today = new java.util.Date();
+
+    // Spinner tanggal pinjam
+    javax.swing.SpinnerDateModel modelPinjam =
+            new javax.swing.SpinnerDateModel(today, null, null, java.util.Calendar.DAY_OF_MONTH);
+    dateTanggalPinjam.setModel(modelPinjam);
+    dateTanggalPinjam.setEditor(
+            new javax.swing.JSpinner.DateEditor(dateTanggalPinjam, "dd-MM-yyyy")
+    );
+
+    // Spinner jatuh tempo = +7 hari
+    java.util.Calendar cal = java.util.Calendar.getInstance();
+    cal.setTime(today);
+    cal.add(java.util.Calendar.DAY_OF_MONTH, 7);
+    java.util.Date dueDate = cal.getTime();
+
+    javax.swing.SpinnerDateModel modelKembali =
+            new javax.swing.SpinnerDateModel(dueDate, null, null, java.util.Calendar.DAY_OF_MONTH);
+    dateTanggalKembali.setModel(modelKembali);
+    dateTanggalKembali.setEditor(
+            new javax.swing.JSpinner.DateEditor(dateTanggalKembali, "dd-MM-yyyy")
+    );
+    }
+    
+    private void loadAnggota() {
+        cmbAnggota.removeAllItems();
+
+        List<String> anggotaList = controller.getAnggotaList();
+        if (anggotaList.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Tidak ada data anggota di database!\nSilakan tambah data anggota terlebih dahulu.",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        for (String anggota : anggotaList) {
+            cmbAnggota.addItem(anggota); // format: "id - nama"
+        }
+    }
+    
+    private void loadBuku() {
+        cmbBuku.removeAllItems();
+        List<String> listBuku = controller.getBukuList(); // format: "id - judul (stokBaik)"
+        for (String b : listBuku) {
+            cmbBuku.addItem(b);
+        }
+    }
+
+    private void loadPeminjaman() {
+        modelPeminjaman.setRowCount(0);
+        controller.loadPeminjamanToTable(modelPeminjaman);
+    }
+
+    private void resetForm() {
+        listIdBuku.clear();
+        modelBukuDipinjam.setRowCount(0);
+
+        if (cmbAnggota.getItemCount() > 0) cmbAnggota.setSelectedIndex(0);
+        if (cmbBuku.getItemCount() > 0) cmbBuku.setSelectedIndex(0);
+
+        java.util.Date today = new java.util.Date();
+        dateTanggalPinjam.setValue(today);
+
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTime(today);
+        cal.add(java.util.Calendar.DAY_OF_MONTH, 7);
+        dateTanggalKembali.setValue(cal.getTime());
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        panelHeader = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jPanel1 = new javax.swing.JPanel();
+        lblAnggota = new javax.swing.JLabel();
+        lblBuku = new javax.swing.JLabel();
+        cmbAnggota = new javax.swing.JComboBox<>();
+        cmbBuku = new javax.swing.JComboBox<>();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblPeminjaman = new javax.swing.JTable();
+        btnSimpan = new javax.swing.JButton();
+        btnTambahBuku = new javax.swing.JButton();
+        dateTanggalPinjam = new javax.swing.JSpinner();
+        dateTanggalKembali = new javax.swing.JSpinner();
+        lblStatus2 = new javax.swing.JLabel();
+        lblStatus3 = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblDetailPeminjaman = new javax.swing.JTable();
+        lblBuku1 = new javax.swing.JLabel();
+        lblBuku2 = new javax.swing.JLabel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tblBukuDipinjam = new javax.swing.JTable();
+        lblBuku3 = new javax.swing.JLabel();
+        btnBatal = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(800, 500));
+
+        panelHeader.setBackground(new java.awt.Color(51, 51, 51));
+
+        jLabel1.setBackground(new java.awt.Color(51, 51, 51));
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Halaman Peminjaman");
+
+        javax.swing.GroupLayout panelHeaderLayout = new javax.swing.GroupLayout(panelHeader);
+        panelHeader.setLayout(panelHeaderLayout);
+        panelHeaderLayout.setHorizontalGroup(
+            panelHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 800, Short.MAX_VALUE)
+            .addGroup(panelHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelHeaderLayout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 656, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
+        panelHeaderLayout.setVerticalGroup(
+            panelHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 72, Short.MAX_VALUE)
+            .addGroup(panelHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelHeaderLayout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
+
+        getContentPane().add(panelHeader, java.awt.BorderLayout.NORTH);
+
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel1.setPreferredSize(new java.awt.Dimension(800, 500));
+
+        lblAnggota.setFont(new java.awt.Font("Sans Serif Collection", 0, 12)); // NOI18N
+        lblAnggota.setText("Pilih Anggota");
+        lblAnggota.setToolTipText("");
+        lblAnggota.setPreferredSize(new java.awt.Dimension(100, 100));
+
+        lblBuku.setFont(new java.awt.Font("Sans Serif Collection", 0, 12)); // NOI18N
+        lblBuku.setText("Pilih Buku");
+        lblBuku.setToolTipText("");
+        lblBuku.setPreferredSize(new java.awt.Dimension(100, 100));
+
+        cmbAnggota.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbAnggota.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbAnggotaActionPerformed(evt);
+            }
+        });
+
+        cmbBuku.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbBuku.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbBukuActionPerformed(evt);
+            }
+        });
+
+        tblPeminjaman.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tblPeminjaman.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblPeminjamanMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblPeminjaman);
+
+        btnSimpan.setBackground(new java.awt.Color(32, 32, 116));
+        btnSimpan.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
+        btnSimpan.setText("Simpan Peminjaman");
+        btnSimpan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSimpanActionPerformed(evt);
+            }
+        });
+
+        btnTambahBuku.setBackground(new java.awt.Color(39, 72, 38));
+        btnTambahBuku.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnTambahBuku.setForeground(new java.awt.Color(255, 255, 255));
+        btnTambahBuku.setText("Tambah");
+        btnTambahBuku.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnTambahBukuActionPerformed(evt);
+            }
+        });
+
+        dateTanggalPinjam.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1765117824776L), new java.util.Date(1765117824776L), new java.util.Date(1765117886836L), java.util.Calendar.DAY_OF_MONTH));
+        dateTanggalPinjam.setEditor(new javax.swing.JSpinner.DateEditor(dateTanggalPinjam, ""));
+
+        dateTanggalKembali.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(), new java.util.Date(1765117840587L), null, java.util.Calendar.DAY_OF_MONTH));
+        dateTanggalKembali.setEditor(new javax.swing.JSpinner.DateEditor(dateTanggalKembali, ""));
+
+        lblStatus2.setFont(new java.awt.Font("Sans Serif Collection", 0, 12)); // NOI18N
+        lblStatus2.setText("Tanggal Pinjam");
+        lblStatus2.setToolTipText("");
+        lblStatus2.setPreferredSize(new java.awt.Dimension(100, 100));
+
+        lblStatus3.setFont(new java.awt.Font("Sans Serif Collection", 0, 12)); // NOI18N
+        lblStatus3.setText("Jatuh Tempo");
+        lblStatus3.setToolTipText("");
+        lblStatus3.setPreferredSize(new java.awt.Dimension(100, 100));
+
+        tblDetailPeminjaman.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tblDetailPeminjaman.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblDetailPeminjamanMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tblDetailPeminjaman);
+
+        lblBuku1.setFont(new java.awt.Font("Sans Serif Collection", 0, 12)); // NOI18N
+        lblBuku1.setText("Tabel Peminjaman");
+        lblBuku1.setToolTipText("");
+        lblBuku1.setPreferredSize(new java.awt.Dimension(100, 100));
+
+        lblBuku2.setFont(new java.awt.Font("Sans Serif Collection", 0, 12)); // NOI18N
+        lblBuku2.setText("Tabel Detail Peminjaman");
+        lblBuku2.setToolTipText("");
+        lblBuku2.setPreferredSize(new java.awt.Dimension(100, 100));
+
+        tblBukuDipinjam.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane3.setViewportView(tblBukuDipinjam);
+
+        lblBuku3.setFont(new java.awt.Font("Sans Serif Collection", 0, 12)); // NOI18N
+        lblBuku3.setText("Buku yang Akan Dipinjam");
+        lblBuku3.setToolTipText("");
+        lblBuku3.setPreferredSize(new java.awt.Dimension(100, 100));
+
+        btnBatal.setBackground(new java.awt.Color(107, 8, 14));
+        btnBatal.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnBatal.setForeground(new java.awt.Color(255, 255, 255));
+        btnBatal.setText("Batal");
+        btnBatal.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBatalActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(lblBuku1, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGroup(jPanel1Layout.createSequentialGroup()
+                                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 492, Short.MAX_VALUE)
+                                    .addGap(18, 18, 18)
+                                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 244, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(jScrollPane1))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(lblBuku2, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 376, Short.MAX_VALUE)
+                                .addComponent(lblBuku3, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(95, 95, 95))))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+                        .addGap(21, 21, 21)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(btnTambahBuku, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(46, 46, 46)
+                                .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 221, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
+                                    .addComponent(cmbAnggota, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(lblAnggota, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(cmbBuku, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(lblBuku, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(dateTanggalPinjam, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(lblStatus2, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lblStatus3, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(dateTanggalKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+                .addContainerGap(25, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(9, 9, 9)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblAnggota, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblBuku, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblStatus2, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblStatus3, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(cmbAnggota, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbBuku, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(dateTanggalPinjam, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(dateTanggalKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(26, 26, 26)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBatal, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTambahBuku, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(44, 44, 44)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblBuku2, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblBuku3, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(34, 34, 34)
+                .addComponent(lblBuku1, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 24, Short.MAX_VALUE))
+        );
+
+        getContentPane().add(jPanel1, java.awt.BorderLayout.CENTER);
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTambahBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahBukuActionPerformed
+        if (cmbBuku.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Tidak ada buku yang dipilih!");
+            return;
+        }
+
+        String selected = cmbBuku.getSelectedItem().toString();
+        String[] parts = selected.split(" - ");
+        int idBuku = Integer.parseInt(parts[0]);
+        String judulBuku = parts[1].split(" \\(")[0];
+
+        // Cek apakah buku sudah ditambahkan
+        if (listIdBuku.contains(idBuku)) {
+            JOptionPane.showMessageDialog(this, "Buku sudah ditambahkan!");
+            return;
+        }
+
+        listIdBuku.add(idBuku);
+        modelBukuDipinjam.addRow(new Object[]{idBuku, judulBuku});
+    }//GEN-LAST:event_btnTambahBukuActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        if (listIdBuku.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih minimal 1 buku!");
+            return;
+        }
+
+        try {
+            // Ambil ID anggota dari ComboBox
+            String selectedAnggota = cmbAnggota.getSelectedItem().toString();
+            int idAnggota = Integer.parseInt(selectedAnggota.split(" - ")[0]);
+
+            // Ambil tanggal dari JSpinner
+            java.util.Date utilDatePinjam = (java.util.Date) dateTanggalPinjam.getValue();
+            java.util.Date utilDateKembali = (java.util.Date) dateTanggalKembali.getValue();
+
+            java.sql.Date tanggalPinjam = new java.sql.Date(utilDatePinjam.getTime());
+            java.sql.Date tanggalKembali = new java.sql.Date(utilDateKembali.getTime());
+
+            // Validasi tanggal
+            if (!tanggalKembali.after(tanggalPinjam)) {
+                JOptionPane.showMessageDialog(this, "Tanggal jatuh tempo harus lebih besar dari tanggal pinjam!");
+                return;
+            }
+
+            // Buat object Peminjaman
+            Peminjaman peminjaman = new Peminjaman(idAnggota, tanggalPinjam, tanggalKembali);
+
+            // Simpan ke database dan dapatkan ID peminjaman yang baru
+            int idPeminjamanBaru = controller.simpanPeminjaman(peminjaman, listIdBuku);
+
+            if (idPeminjamanBaru > 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Peminjaman berhasil disimpan!\nID Peminjaman: " + idPeminjamanBaru);
+
+                loadPeminjaman(); // refresh tabel peminjaman
+                loadBuku();       // refresh combobox buku (stok berkurang)
+
+                // tampilkan detail peminjaman baru
+                controller.loadDetailPeminjamanToTable(modelDetailPeminjaman, idPeminjamanBaru);
+
+                // pilih row peminjaman baru di tabel
+                for (int i = 0; i < tblPeminjaman.getRowCount(); i++) {
+                    int idP = (int) modelPeminjaman.getValueAt(i, 0);
+                    if (idP == idPeminjamanBaru) {
+                        tblPeminjaman.setRowSelectionInterval(i, i);
+                        break;
+                    }
+                }
+
+                resetForm();
+            } else {
+                JOptionPane.showMessageDialog(this, "Gagal menyimpan peminjaman!");
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Format data tidak valid!");
+            e.printStackTrace();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }//GEN-LAST:event_btnSimpanActionPerformed
+
+    private void tblPeminjamanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPeminjamanMouseClicked
+        int row = tblPeminjaman.getSelectedRow();
+        if (row >= 0) {
+            try {
+                int idPeminjaman = (int) modelPeminjaman.getValueAt(row, 0);
+                modelDetailPeminjaman.setRowCount(0);
+                controller.loadDetailPeminjamanToTable(modelDetailPeminjaman, idPeminjaman);
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+    }//GEN-LAST:event_tblPeminjamanMouseClicked
+
+    private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Apakah Anda yakin ingin membatalkan input peminjaman?",
+                "Konfirmasi Batal",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            resetForm();
+            JOptionPane.showMessageDialog(this, "Form berhasil direset!");
+        }
+    }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void tblDetailPeminjamanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblDetailPeminjamanMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tblDetailPeminjamanMouseClicked
+
+    private void cmbAnggotaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbAnggotaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbAnggotaActionPerformed
+
+    private void cmbBukuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbBukuActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbBukuActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(PeminjamanView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(PeminjamanView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(PeminjamanView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(PeminjamanView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new PeminjamanView().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnSimpan;
+    private javax.swing.JButton btnTambahBuku;
+    private javax.swing.JComboBox<String> cmbAnggota;
+    private javax.swing.JComboBox<String> cmbBuku;
+    private javax.swing.JSpinner dateTanggalKembali;
+    private javax.swing.JSpinner dateTanggalPinjam;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel lblAnggota;
+    private javax.swing.JLabel lblBuku;
+    private javax.swing.JLabel lblBuku1;
+    private javax.swing.JLabel lblBuku2;
+    private javax.swing.JLabel lblBuku3;
+    private javax.swing.JLabel lblStatus2;
+    private javax.swing.JLabel lblStatus3;
+    private javax.swing.JPanel panelHeader;
+    private javax.swing.JTable tblBukuDipinjam;
+    private javax.swing.JTable tblDetailPeminjaman;
+    private javax.swing.JTable tblPeminjaman;
+    // End of variables declaration//GEN-END:variables
+}
